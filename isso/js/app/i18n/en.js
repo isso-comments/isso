@@ -17,6 +17,7 @@ module.exports = {
     "guard-reply-to-self": "You can't reply to your own comment while it can still be edited.",
     "guard-require-email": "Please provide your email address to post this comment.",
     "guard-require-author": "Please provide your name to post this comment.",
+    "guard-wrong-input": "Something went wrong posting your comment. Please reload the page and try again.",
 
     "num-comments": "One Comment\n{{ n }} Comments",
     "no-comments": "No Comments Yet",
