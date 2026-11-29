@@ -7,6 +7,7 @@ import functools
 import json  # json.dumps to put URL in <script>
 
 from configparser import NoOptionError
+from logging import getLogger
 from importlib.resources import files
 from datetime import datetime, timedelta
 from functools import wraps
@@ -28,6 +29,8 @@ from isso import utils, local
 from isso.utils import http, parse, JSONResponse as JSON, XMLResponse as XML, render_template, set_no_cache_headers
 from isso.utils.hash import md5, sha1
 from isso.views import requires
+
+logger = getLogger("isso")
 
 
 # from Django apparently, looks good to me *duck*
@@ -222,6 +225,15 @@ class API(object):
             self.public_conf["website-field"] = isso.conf.getboolean("guard", "website-field")
         except NoOptionError:
             self.public_conf["website-field"] = True
+        try:
+            honeypot_field = isso.conf.get("guard", "honeypot-field").strip()
+        except NoOptionError:
+            honeypot_field = ""
+        if honeypot_field and not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", honeypot_field):
+            logger.warning("guard.honeypot-field %r is not a valid identifier, ignoring it", honeypot_field)
+            honeypot_field = ""
+        self.honeypot_field = honeypot_field
+        self.public_conf["honeypot-field"] = honeypot_field
         self.public_conf["reply-notifications"] = isso.conf.getboolean("general", "reply-notifications")
         self.public_conf["gravatar"] = isso.conf.getboolean("general", "gravatar")
 
@@ -382,6 +394,10 @@ class API(object):
     @requires(str, "uri")
     def new(self, environ, request, uri):
         data = request.json
+
+        if self.honeypot_field and (data.get(self.honeypot_field) or "").strip():
+            self.signal("comments.new:guard", "honeypot field %r filled" % self.honeypot_field)
+            return JSON({"reason": "wrong-input"}, 403)
 
         for field in set(data.keys()) - API.ACCEPT:
             data.pop(field)

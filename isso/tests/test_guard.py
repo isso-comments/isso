@@ -21,7 +21,9 @@ class TestGuard(unittest.TestCase):
     def setUp(self):
         self.path = tempfile.NamedTemporaryFile().name
 
-    def makeClient(self, ip, ratelimit=2, direct_reply=3, self_reply=False, require_email=False, require_author=False):
+    def makeClient(
+        self, ip, ratelimit=2, direct_reply=3, self_reply=False, require_email=False, require_author=False, honeypot_field=None
+    ):
         conf = config.load(config.default_file())
         conf.set("general", "dbpath", self.path)
         conf.set("hash", "algorithm", "none")
@@ -31,6 +33,8 @@ class TestGuard(unittest.TestCase):
         conf.set("guard", "reply-to-self", "1" if self_reply else "0")
         conf.set("guard", "require-email", "1" if require_email else "0")
         conf.set("guard", "require-author", "1" if require_author else "0")
+        if honeypot_field:
+            conf.set("guard", "honeypot-field", honeypot_field)
 
         class App(Isso, core.Mixin):
             pass
@@ -130,3 +134,22 @@ class TestGuard(unittest.TestCase):
         self.assertEqual(rv.status_code, 403)
         self.assertEqual(json.loads(rv.data)["reason"], "require-author")
         self.assertEqual(client_strict.post("/new?uri=test", data=payload("pipo author")).status_code, 201)
+
+    def testHoneypot(self):
+        def payload(company):
+            return json.dumps({"text": "...", "company": company})
+
+        # honeypot disabled: unknown fields are simply dropped
+        client = self.makeClient("127.0.0.1", ratelimit=4)
+        self.assertEqual(client.post("/new?uri=test", data=payload("spam.example")).status_code, 201)
+
+        # honeypot enabled
+        client_hp = self.makeClient("10.0.0.2", ratelimit=4, honeypot_field="company")
+        rv = client_hp.post("/new?uri=test", data=payload("spam.example"))
+        self.assertEqual(rv.status_code, 403)
+        self.assertEqual(json.loads(rv.data)["reason"], "wrong-input")
+        # empty / whitespace-only honeypot passes (humans leave it blank)
+        self.assertEqual(client_hp.post("/new?uri=test", data=payload("")).status_code, 201)
+        self.assertEqual(client_hp.post("/new?uri=test", data=payload("   ")).status_code, 201)
+        # field absent entirely also passes
+        self.assertEqual(client_hp.post("/new?uri=test", data=json.dumps({"text": "..."})).status_code, 201)

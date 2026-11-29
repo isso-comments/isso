@@ -20,9 +20,9 @@ class Guard:
         ``message`` is a human-readable description for logs and extensions.
 
         ``reason`` values (``"ratelimit"``, ``"direct-reply"``,
-        ``"reply-to-self"``, ``"require-email"``, ``"require-author"``) are a
-        contract with the JS client: ``isso/js/app/isso.js`` builds an i18n
-        key as ``"guard-" + reason``.
+        ``"reply-to-self"``, ``"require-email"``, ``"require-author"``,
+        ``"wrong-input"``) are a contract with the JS client:
+        ``isso/js/app/isso.js`` builds an i18n key as ``"guard-" + reason``.
         """
         if not self.conf.getboolean("enabled"):
             return True, "", ""

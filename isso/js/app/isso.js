@@ -114,20 +114,27 @@ var Postbox = function(parent) {
         var author = $("[name=author]", el).value || null,
             email = $("[name=email]", el).value || null,
             websiteEl = config["website-field"] !== false ? $('[name=website]', el) : null,
-            website = websiteEl ? websiteEl.value || null : null;
+            website = websiteEl ? websiteEl.value || null : null,
+            honeypotName = config["honeypot-field"];
+
+        var payload = {
+            author: author, email: email, website: website,
+            text: $(".isso-textarea", el).value,
+            parent: parent || null,
+            title: $("#isso-thread").getAttribute("data-title") || null,
+            notification: $("[name=notification]", el).checked() ? 1 : 0,
+        };
+        if (honeypotName) {
+            var honeypotEl = $("[name='" + honeypotName + "']", el);
+            payload[honeypotName] = honeypotEl ? honeypotEl.value || null : null;
+        }
 
         try {
             localStorage.setItem("isso-author", JSON.stringify(author));
             localStorage.setItem("isso-email", JSON.stringify(email));
             localStorage.setItem("isso-website", JSON.stringify(website));
 
-            api.create($("#isso-thread").getAttribute("data-isso-id"), {
-                author: author, email: email, website: website,
-                text: $(".isso-textarea", el).value,
-                parent: parent || null,
-                title: $("#isso-thread").getAttribute("data-title") || null,
-                notification: $("[name=notification]", el).checked() ? 1 : 0,
-            }).then(
+            api.create($("#isso-thread").getAttribute("data-isso-id"), payload).then(
                 function(comment) {
                     $(".isso-textarea", el).value = "";
                     clearError();

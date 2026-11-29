@@ -294,6 +294,10 @@ h4.isso-thread-heading {
     border: var(--isso-border);
     box-shadow: 0 1px 2px var(--isso-box-shadow-color);
 }
+.isso-input-wrapper.isso-hp,
+.isso-input-wrapper.isso-hp input {
+    display: none;
+}
 .isso-input-wrapper label {
     display: block;
     line-height: 1.4em;
