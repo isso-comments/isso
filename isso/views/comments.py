@@ -395,8 +395,19 @@ class API(object):
     def new(self, environ, request, uri):
         data = request.json
 
-        if self.honeypot_field and (data.get(self.honeypot_field) or "").strip():
+        honeypot_value = (data.get(self.honeypot_field) or "").strip() if self.honeypot_field else ""
+        if honeypot_value:
+            # No notification backend subscribes to comments.new:guard for this
+            # case by default, so log the rejection here to keep it observable.
             self.signal("comments.new:guard", "honeypot field %r filled" % self.honeypot_field)
+            logger.info(
+                "guard: blocked honeypot submission for %r from %s (%s filled %r, user-agent %r)",
+                uri,
+                self._remote_addr(request),
+                self.honeypot_field,
+                honeypot_value[:80],
+                request.user_agent.string[:120],
+            )
             return JSON({"reason": "wrong-input"}, 403)
 
         for field in set(data.keys()) - API.ACCEPT:

@@ -429,8 +429,9 @@ honeypot-field
     Name of an extra comment-form field that real users never fill in:
     bots that blindly populate every input tend to fill it. Submissions with
     a non-empty value in this field are rejected with ``403`` and reason
-    ``wrong-input``. Pick a legit-sounding name, e.g. ``company``.
-    only letters, digits and underscores are accepted.
+    ``wrong-input`` and logged at ``INFO`` level. Pick a legit-sounding name,
+    e.g. ``company``.
+    Only letters, digits and underscores are accepted.
     Invalid values disable the check with a warning. Empty disables the
     check.
 

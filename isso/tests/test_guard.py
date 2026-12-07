@@ -145,9 +145,15 @@ class TestGuard(unittest.TestCase):
 
         # honeypot enabled
         client_hp = self.makeClient("10.0.0.2", ratelimit=4, honeypot_field="company")
-        rv = client_hp.post("/new?uri=test", data=payload("spam.example"))
+        with self.assertLogs("isso", level="INFO") as logs:
+            rv = client_hp.post("/new?uri=test", data=payload("spam.example"))
         self.assertEqual(rv.status_code, 403)
         self.assertEqual(json.loads(rv.data)["reason"], "wrong-input")
+        # the block must be logged with enough detail to spot an attack pattern
+        self.assertTrue(
+            any("honeypot" in line and "company" in line and "test" in line and "10.0.0.0" in line for line in logs.output),
+            logs.output,
+        )
         # empty / whitespace-only honeypot passes (humans leave it blank)
         self.assertEqual(client_hp.post("/new?uri=test", data=payload("")).status_code, 201)
         self.assertEqual(client_hp.post("/new?uri=test", data=payload("   ")).status_code, 201)
