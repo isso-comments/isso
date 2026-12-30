@@ -8,6 +8,8 @@
 
 * Benoît Latinier @blatinier <benoit@latinier.fr>
 
+## Previous Maintainers
+
 * Jelmer Vernooĳ <jelmer@jelmer.uk>
 
 ## Contributors
