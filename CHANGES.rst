@@ -13,6 +13,7 @@ New Features
 - Add webhook support for comment events (`#1123`_, p1slave)
 - Update comment counts in the admin interface dynamically after moderation. (`#1113`_, pkvach)
 - Add optional honeypot POST field (``[guard] honeypot-field``) to reject bot submissions (`#1137`_, makefu)
+- Add option to subscribe to all new comments on a page (`#1130`_, pkvach)
 
 .. _#1111: https://github.com/isso-comments/isso/pull/1111
 .. _#1117: https://github.com/isso-comments/isso/pull/1117
@@ -20,6 +21,7 @@ New Features
 .. _#1123: https://github.com/isso-comments/isso/pull/1123
 .. _#1113: https://github.com/isso-comments/isso/pull/1113
 .. _#1137: https://github.com/isso-comments/isso/pull/1137
+.. _#1130: https://github.com/isso-comments/isso/pull/1130
 
 Bugfixes & Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^
