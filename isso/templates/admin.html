@@ -97,7 +97,7 @@
       {% if order_by == "tid" %}
         {% if thread_id != comment.tid %}
           {% set thread_id = comment.tid %}
-          <h2 class="thread-title">{{comment.title}} (<a href="{{comment.uri}}">{{comment.uri}}</a>)</h2>
+          <h2 class="thread-title">{{comment.title}} ({% if comment.uri.startswith(("/", "http://", "https://")) %}<a href="{{comment.uri}}">{{comment.uri}}</a>{% else %}{{comment.uri}}{% endif %})</h2>
         {% endif %}
       {% endif %}
 <div class='isso-comment' id='isso-{{comment.id}}'>
@@ -109,7 +109,7 @@
     <div class='isso-text-wrapper'>
       <div class='isso-comment-header'>
         {% if order_by != "tid" %}
-          <div>Thread: {{comment.title}} (<a href="{{comment.uri}}">{{comment.uri}}</a>)</div><br />
+          <div>Thread: {{comment.title}} ({% if comment.uri.startswith(("/", "http://", "https://")) %}<a href="{{comment.uri}}">{{comment.uri}}</a>{% else %}{{comment.uri}}{% endif %})</div><br />
         {% endif %}
         {% if comment.author %}
           <span class='isso-author' id="isso-author-{{comment.id}}">{{comment.author}}</span>
