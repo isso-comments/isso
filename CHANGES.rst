@@ -13,6 +13,10 @@ New Features
 - Add webhook support for comment events (`#1123`_, p1slave)
 - Update comment counts in the admin interface dynamically after moderation. (`#1113`_, pkvach)
 - Add optional honeypot POST field (``[guard] honeypot-field``) to reject bot submissions (`#1137`_, makefu)
+- Read-only comment threads: per-thread state stored in the database, toggled
+  from a new *Threads* page in the admin interface, enforced on
+  ``new``/``edit``/``delete``. The embed client hides the postbox and
+  the reply/edit/delete UI for a read-only thread. (`#1104`_, pkvach)
 
 .. _#1111: https://github.com/isso-comments/isso/pull/1111
 .. _#1117: https://github.com/isso-comments/isso/pull/1117
@@ -20,6 +24,7 @@ New Features
 .. _#1123: https://github.com/isso-comments/isso/pull/1123
 .. _#1113: https://github.com/isso-comments/isso/pull/1113
 .. _#1137: https://github.com/isso-comments/isso/pull/1137
+.. _#1104: https://github.com/isso-comments/isso/pull/1104
 
 Bugfixes & Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^
