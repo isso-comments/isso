@@ -26,7 +26,15 @@ from werkzeug.wrappers import Response
 from werkzeug.wsgi import get_current_url
 
 from isso import utils, local
-from isso.utils import http, parse, JSONResponse as JSON, XMLResponse as XML, render_template, set_no_cache_headers
+from isso.utils import (
+    http,
+    parse,
+    JSONResponse as JSON,
+    XMLResponse as XML,
+    render_template,
+    set_no_cache_headers,
+    thread_url,
+)
 from isso.utils.hash import md5, sha1
 from isso.views import requires
 
@@ -850,7 +858,7 @@ class API(object):
             raise NotFound
 
         thread = self.threads.get(item["tid"])
-        link = local("origin") + thread["uri"] + "#isso-%i" % item["id"]
+        link = thread_url(local("origin"), thread["uri"]) + "#isso-%i" % item["id"]
 
         if request.method == "GET":
             modal = (
@@ -1581,6 +1589,7 @@ class API(object):
         comments_enriched = []
         for comment in list(comments):
             comment["hash"] = self.isso.sign(comment["id"])
+            comment["thread_url"] = thread_url(local("origin"), comment["uri"])
             comments_enriched.append(comment)
         comment_mode_count = self.comments.count_modes()
         max_page = int(sum(comment_mode_count.values()) / 100)

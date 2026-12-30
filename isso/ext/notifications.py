@@ -24,6 +24,7 @@ except ImportError:
     uwsgi = None
 
 from isso import local
+from isso.utils import thread_url
 
 
 def create_comment_action_url(uri, action, key):
@@ -114,7 +115,7 @@ class SMTP(object):
 
             rv.write("IP address: %s\n" % comment["remote_addr"])
 
-        rv.write("Link to comment: %s\n" % (local("origin") + thread["uri"] + "#isso-%i" % comment["id"]))
+        rv.write("Link to comment: %s\n" % (thread_url(local("origin"), thread["uri"]) + "#isso-%i" % comment["id"]))
         rv.write("\n")
         rv.write("---\n")
 
@@ -277,7 +278,7 @@ class Stdout(object):
 
     def _new_comment(self, thread, comment):
         logger.info("comment created: %s", json.dumps(comment))
-        logger.info("Link to comment: %s" % (local("origin") + thread["uri"] + "#isso-%i" % comment["id"]))
+        logger.info("Link to comment: %s" % (thread_url(local("origin"), thread["uri"]) + "#isso-%i" % comment["id"]))
 
         uri = self.public_endpoint + "/id/%i" % comment["id"]
         key = self.isso.sign(comment["id"])

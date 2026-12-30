@@ -4,6 +4,7 @@ import hashlib
 import ipaddress
 import json
 import os
+from urllib.parse import urlsplit
 
 from datetime import datetime
 from jinja2 import Environment, FileSystemLoader
@@ -118,6 +119,26 @@ class JSONRequest(Request):
             return json.loads(self.get_data(as_text=True))
         except ValueError:
             raise BadRequest("Unable to read JSON request")
+
+
+def thread_url(origin, uri):
+    """The page a thread belongs to.
+
+    ``data-isso-id`` is stored as the thread URI. A path such as ``/post/``
+    belongs to the site in ``origin``; a value that is already absolute, such
+    as ``https://example.com/post/``, is left as it is. A scheme-relative
+    value keeps its host.
+    """
+
+    uri = uri or ""
+    parts = urlsplit(uri)
+    if parts.scheme:
+        return uri
+    if uri.startswith("//"):
+        return urlsplit(origin).scheme + ":" + uri
+    if not uri.startswith("/"):
+        uri = "/" + uri
+    return origin.rstrip("/") + uri
 
 
 def render_template(template_name, **context):

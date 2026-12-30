@@ -29,6 +29,17 @@ class TestUtils(unittest.TestCase):
         for addr, anonymized in examples:
             self.assertEqual(utils.anonymize(addr), anonymized)
 
+    def test_thread_url(self):
+        origin = "https://blog.example"
+        self.assertEqual(utils.thread_url(origin, "/2024/post/"), "https://blog.example/2024/post/")
+        self.assertEqual(utils.thread_url(origin, "2024/post/"), "https://blog.example/2024/post/")
+        self.assertEqual(
+            utils.thread_url(origin, "https://blog.example/2024/post/"),
+            "https://blog.example/2024/post/",
+        )
+        self.assertEqual(utils.thread_url(origin, "//cdn.example/post/"), "https://cdn.example/post/")
+        self.assertEqual(utils.thread_url(origin + "/", "/post/"), "https://blog.example/post/")
+
 
 class TestParse(unittest.TestCase):
     def test_thread(self):
